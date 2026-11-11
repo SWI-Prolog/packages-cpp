@@ -714,6 +714,36 @@ int_info_ffi(term_t name_a, term_t i1_a, term_t i2_a, term_t i3_a, term_t tv)
 }
 
 
+/* functor_ref_ffi(+Name, +Arity, +Refs, -Term) creates Name/Arity
+   using PL_new_functor(), adds Refs references using
+   PL_register_functor(), unifies Term with a compound and drops all its
+   references using PL_unregister_functor().  So, the functor is only
+   kept alive by Term.
+*/
+
+static foreign_t
+functor_ref_ffi(term_t name_t, term_t arity_t, term_t refs_t, term_t t)
+{ atom_t name;
+  size_t arity;
+  int refs;
+
+  if ( !PL_get_atom_ex(name_t, &name) ||
+       !PL_get_size_ex(arity_t, &arity) ||
+       !PL_get_integer_ex(refs_t, &refs) )
+    return FALSE;
+
+  functor_t f = PL_new_functor_sz(name, arity);
+  for(int i=0; i<refs; i++)
+    PL_register_functor(f);
+  int rc = PL_unify_functor(t, f);
+  for(int i=0; i<refs; i++)
+    PL_unregister_functor(f);
+  PL_unregister_functor(f);		/* reference of PL_new_functor() */
+
+  return rc;
+}
+
+
 /* arg_values_ffi(+Term, +From, +Count, +Flags, -Values) tests
    PL_get_arg_values().  Flags is a list of atoms that map to CVT_*,
    REP_* and BUF_* flags.  Values is a list of Type(Value) terms.
@@ -977,6 +1007,7 @@ install_test_ffi(void)
   PL_register_foreign("throw_permission_error_ffi",      3, throw_permission_error_ffi, 0);
   PL_register_foreign("throw_resource_error_ffi",        1, throw_resource_error_ffi, 0);
   PL_register_foreign("int_info_ffi",                    5, int_info_ffi, 0);
+  PL_register_foreign("functor_ref_ffi",                 4, functor_ref_ffi, 0);
   PL_register_foreign("arg_values_ffi",                  5, arg_values_ffi, 0);
   PL_register_foreign("list_slice_ffi",                  6, list_slice_ffi, 0);
 }

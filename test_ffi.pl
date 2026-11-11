@@ -59,7 +59,8 @@ test_ffi :-
                 scan,
                 call,
                 arg_values,
-                list_slice
+                list_slice,
+                functor_ref
 	      ]).
 
 % Some of the tests can result in crashes if there's a bug, so the
@@ -605,3 +606,38 @@ slice_indexed([E|T], I, [I-E|Exp]) :-
     slice_indexed(T, I1, Exp).
 
 :- end_tests(list_slice).
+
+:- begin_tests(functor_ref).
+
+%   PL_new_functor() and PL_register_functor() keep a functor alive until
+%   the references are dropped with PL_unregister_functor().
+
+test(alive, L == [ffi_fref_alive, a]) :-
+    functor_ref_ffi(ffi_fref_alive, 1, 2, T),
+    agc,
+    arg(1, T, a),
+    T =.. L.
+test(released, true(\+ current_functor(ffi_fref_released, 1))) :-
+    \+ \+ functor_ref_ffi(ffi_fref_released, 1, 2, _),
+    _ =.. [ffi_fref_other, x],		% clear the volatile functor
+    agc.
+test(kept, true(current_functor(ffi_fref_kept, 1))) :-
+    \+ \+ ( functor_ref_ffi(ffi_fref_kept, 1, 0, T),
+            functor_ref_keep(T)
+          ),
+    agc.
+
+:- dynamic kept/1.
+
+functor_ref_keep(T) :-
+    assertz(kept(T)).
+
+%   garbage_collect_atoms/0 is a no-op if the gc thread runs atom-GC.
+
+agc :-
+    garbage_collect_atoms,
+    garbage_collect_atoms,
+    sleep(0.1),
+    garbage_collect_atoms.
+
+:- end_tests(functor_ref).

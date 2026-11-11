@@ -1554,6 +1554,10 @@ PREDICATE(throw_uninstantiation_error_cpp, 1)
 { throw PlUninstantiationError(A1);
 }
 
+PREDICATE(throw_representation_error_culprit_cpp, 2)
+{ throw PlRepresentationError(A1.as_string(), A2);
+}
+
 PREDICATE(throw_representation_error_cpp, 1)
 { throw PlRepresentationError(A1.as_string());
 }

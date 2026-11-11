@@ -4331,6 +4331,9 @@ The convenience functions are PlTypeEror() and PlDomainError(),
 PlDomainError(), PlInstantiationError(), PlExistenceError(),
 PlUninstantiationError(), PlRepresentationError(),
 PlPermissionError(), PlResourceError(), PlUnknownError().
+PlRepresentationError(resource, culprit) creates
+\exam{representation_error(resource(culprit))}, which includes the value
+that cannot be represented (see PL_representation_error_culprit()).
 
 There is also a PlGeneralError(inside_term) that creates
 \exam{error(Inside_term,_)} terms and is used by the other error

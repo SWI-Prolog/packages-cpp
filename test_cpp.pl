@@ -827,6 +827,8 @@ test(throw, error(uninstantiation_error(abc),_)) :-
 
 test(throw, error(representation_error(some_resource))) :-
     throw_representation_error_cpp(some_resource).
+test(throw, error(representation_error(uint(-1)))) :-
+    throw_representation_error_culprit_cpp(uint, -1).
 
 test(throw, error(type_error(int, "abc"))) :-
     throw_type_error_cpp(int, "abc").

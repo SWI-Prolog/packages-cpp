@@ -242,6 +242,14 @@ PlRepresentationError(const std::string& resource)
 
 _SWI_CPP2_CPP_inline
 PlException
+PlRepresentationError(const std::string& resource, PlTerm culprit)
+{ // See PL_representation_error_culprit()
+  return PlGeneralError(PlCompound("representation_error",
+                                   PlTermv(PlCompound(resource, PlTermv(culprit)))));
+}
+
+_SWI_CPP2_CPP_inline
+PlException
 PlExistenceError(const std::string& type, PlTerm actual)
 { // See PL_existence_error()
   return PlGeneralError(PlCompound("existence_error",

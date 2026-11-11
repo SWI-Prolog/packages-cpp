@@ -1356,6 +1356,7 @@ PlException PlInstantiationError(PlTerm culprit);
 PlException PlUninstantiationError(PlTerm culprit);
 
 PlException PlRepresentationError(const std::string& resource);
+PlException PlRepresentationError(const std::string& resource, PlTerm culprit);
 
 PlException PlExistenceError(const std::string& type, PlTerm culprit);
 

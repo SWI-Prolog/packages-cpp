@@ -364,6 +364,7 @@ PLX_EXCE(PLX_BOOL                , get_nil_ex                      , (term_t l),
 PLX_ASIS(PLX_BOOL                , instantiation_error             , (term_t culprit), (culprit))
 PLX_ASIS(PLX_BOOL                , uninstantiation_error           , (term_t culprit), (culprit))
 PLX_ASIS(PLX_BOOL                , representation_error            , (const char *resource), (resource))
+PLX_ASIS(PLX_BOOL                , representation_error_culprit    , (const char *resource, term_t culprit), (resource, culprit))
 PLX_ASIS(PLX_BOOL                , type_error                      , (const char *expected, term_t culprit), (expected, culprit))
 PLX_ASIS(PLX_BOOL                , domain_error                    , (const char *expected, term_t culprit), (expected, culprit))
 PLX_ASIS(PLX_BOOL                , existence_error                 , (const char *type, term_t culprit), (type, culprit))
@@ -452,6 +453,7 @@ PLX_VOID(void                    , erase                           , (record_t r
 PLX_WRAP(record_t                , duplicate_record                , (record_t r), (r))
 PLX_WRAP(char *                  , record_external                 , (term_t t, size_t *size), (t, size))
 PLX_EXCE(PLX_BOOL                , recorded_external               , (const char *rec, term_t term), (rec, term))
+PLX_WRAP(PLX_BOOL                , recorded_external_len           , (const char *rec, size_t len, term_t term), (rec, len, term))
 PLX_EXCE(PLX_BOOL                , erase_external                  , (char *rec), (rec))
 // (skipped):: bool PL_set_prolog_flag(const char *name, int type, ...);
 // (skipped):: PL_atomic_t _PL_get_atomic(term_t t);

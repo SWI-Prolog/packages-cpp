@@ -492,7 +492,7 @@ test(as_float, error(evaluation_error(float_overflow))) :-
 test(bigint, fail) :-
     X is 1<<100,
     arg_values_ffi(f(X), 1, 1, [], _).
-test(bigint, error(representation_error(int64_t))) :-
+test(bigint, error(representation_error(int64_t(_)))) :-
     X is 1<<100,
     arg_values_ffi(f(X), 1, 1, [exception], _).
 test(bigint, Vs == [big_text("1267650600228229401496703205376")]) :-

@@ -228,7 +228,7 @@ ffi_term_chars(term_t t)
 
 /* Unify A1 and A2 if use_unify, else
    Unify A2 with A1.as_string() */
-static int
+static bool
 unify_term_as_term_or_string(term_t A1, term_t A2, int use_unify)
 { if ( A1 && use_unify )
     return PL_unify(A1, A2);
@@ -765,7 +765,7 @@ static const struct
   { NULL, 0 }
 };
 
-static int
+static bool
 is_text_value(const pl_value_t *v, unsigned int flags)
 { switch(v->type)
   { case PL_STRING:
@@ -782,7 +782,7 @@ is_text_value(const pl_value_t *v, unsigned int flags)
 
 /* Unify t with v.  Frees the text of v if BUF_MALLOC is used */
 
-static int
+static bool
 unify_arg_value(term_t t, const pl_value_t *v, unsigned int flags)
 { const char *type;
   int rep = (flags&REP_UTF8) ? REP_UTF8 : 0;

@@ -431,7 +431,7 @@ PREDICATE(if_then_ffi, 4)
   if ( !t1_t2_unified )
   { if ( Plx_exception(0) )
       { PL_close_foreign_frame(fid);
-        return FALSE;
+        return false;
       }
     PL_rewind_foreign_frame(fid);
   }
@@ -1207,7 +1207,7 @@ PREDICATE(pl_write_atoms_c, 1)
 { term_t l = A1.unwrap();
   term_t head = PL_new_term_ref();   /* the elements */
   term_t tail = PL_copy_term_ref(l); /* copy (we modify tail) */
-  int rc = TRUE;
+  int rc = true;
   auto strm = Plx_acquire_stream(Scurrent_output);
 
   while( rc && PL_get_list_ex(tail, head, tail) )
@@ -2409,7 +2409,7 @@ unify_atom_list_c(char **array, size_t len, term_t list)
 { term_t tail;
 
   if ( !(tail=PL_copy_term_ref(list)) )
-    return FALSE;
+    return false;
 
   for(size_t i=0; i<len; i++)
   { term_t head;
@@ -2418,17 +2418,17 @@ unify_atom_list_c(char **array, size_t len, term_t list)
 	 !PL_unify_list(tail, head, tail) ||
 	 !PL_unify_chars(head, PL_ATOM, (size_t)-1, array[i]) )
     {  PL_free_term_ref(head);
-      return FALSE;
+      return false;
     }
     PL_free_term_ref(head);
   }
 
   if ( PL_unify_nil(tail) )
   { PL_free_term_ref(tail);
-    return TRUE;
+    return true;
   }
   PL_free_term_ref(tail);
-  return FALSE;
+  return false;
 }
 
 // unify_atom_list(In, Out)

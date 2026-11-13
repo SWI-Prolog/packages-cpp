@@ -646,7 +646,7 @@ bool
 PlTerm::eq(const char *s) const
 { char *s0;
 
-  PlStringBuffers _string_buffers; 
+  PlStringBuffers _string_buffers;
   if ( _get_chars(&s0, CVT_ALL) )
     return strcmp(s0, s) == 0;
 

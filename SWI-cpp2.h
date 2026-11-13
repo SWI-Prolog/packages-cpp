@@ -157,7 +157,7 @@ public:
 
 
 // Check the return code; if there's a Prolog exception, throw
-// PlException else return the rc. If the rc is FALSE (e.g., from
+// PlException else return the rc. If the rc is false (e.g., from
 // PL_unify_*() or PL_next_solution(), that rc is returned; you might
 // wish to wrap the call in PlCheckFail().
 template<typename C_t> [[nodiscard]] C_t PlWrap(C_t rc, qid_t qid = 0);
@@ -1562,8 +1562,8 @@ public:
 
   // The return code from next_solution can be
   // (if PL_open_query() was called with PL_Q_EXT_STATUS):
-  //    TRUE
-  //    FALSE
+  //    true
+  //    false
   //    PL_S_NOT_INNER
   //    PL_S_EXCEPTION
   //    PL_S_FALSE

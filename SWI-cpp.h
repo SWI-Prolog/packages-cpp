@@ -580,13 +580,13 @@ public:
 	 PL_unify_list(ref, tmp, ref) &&
 	 PL_unify(tmp, e.ref) )
     { PL_reset_term_refs(tmp);
-      return TRUE;
+      return true;
     }
 
     if ( (ex = Plx_exception()) )
       throw PlResourceError(ex);
 
-    return FALSE;
+    return false;
   }
   int close()
   { return PL_unify_nil(ref);
@@ -595,10 +595,10 @@ public:
 					/* enumerating */
   int next(PlTerm &t)
   { if ( PL_get_list(ref, t, ref) )
-      return TRUE;
+      return true;
 
     if ( PL_get_nil(ref) )
-      return FALSE;
+      return false;
 
     throw PlTypeError("list", ref);
   }

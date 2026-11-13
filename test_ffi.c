@@ -142,13 +142,13 @@ w_atom_ffi_(term_t stream, term_t t)
   atom_t a;
   if ( !PL_get_stream(stream, &s, SIO_OUTPUT) ||
        !PL_get_atom_ex(t, &a) )
-    return FALSE;
+    return false;
   PL_STRINGS_MARK();
     size_t len;
     const pl_wchar_t *sa = PL_atom_wchars(a, &len);
     SfprintfX(s, "/%Ws/%zd", sa, len);
   PL_STRINGS_RELEASE();
-  return TRUE;
+  return true;
 }
 
 /* Regression test for https://github.com/SWI-Prolog/packages-pcre/issues/20
@@ -184,7 +184,7 @@ static PL_option_t ffi_options[] =
 */
 static foreign_t
 ffi_options_(term_t a1, term_t options)
-{ int    quoted     = FALSE;
+{ int    quoted     = false;
   size_t length     = 10;
   term_t callback   = PL_new_term_ref(); /* default is a variable */
   atom_t token      = ATOM_nil;
@@ -274,7 +274,7 @@ query_flags_str_(term_t flags_t, term_t flags_str_t)
 { char flags_str[200];
   int flags;
   if ( !PL_get_integer_ex(flags_t, &flags) )
-    return FALSE;
+    return false;
 
   flags_str[0] = '\0';
   flags_str[1] = '\0';
@@ -304,23 +304,23 @@ query_rc_status_str_(term_t rc_t, term_t flags_t, term_t rc_bool_t,
   const char* status_str;
   if ( !PL_get_integer_ex(rc_t, &rc) ||
        !PL_get_integer_ex(flags_t, &flags) )
-    return FALSE;
+    return false;
 
   if ( flags&PL_Q_EXT_STATUS )
   { switch ( rc )
-    { case PL_S_EXCEPTION: rc_bool = FALSE; status_str = "exception"; break;
-      case PL_S_FALSE:     rc_bool = FALSE; status_str = "false";     break;
-      case PL_S_TRUE:      rc_bool = TRUE;  status_str = "true";      break;
-      case PL_S_LAST:      rc_bool = TRUE;  status_str = "last";      break;
-      case PL_S_YIELD:     rc_bool = TRUE;  status_str = "yield";     break;
-      default:             rc_bool = FALSE; status_str = "???";       break;
+    { case PL_S_EXCEPTION: rc_bool = false; status_str = "exception"; break;
+      case PL_S_FALSE:     rc_bool = false; status_str = "false";     break;
+      case PL_S_TRUE:      rc_bool = true;  status_str = "true";      break;
+      case PL_S_LAST:      rc_bool = true;  status_str = "last";      break;
+      case PL_S_YIELD:     rc_bool = true;  status_str = "yield";     break;
+      default:             rc_bool = false; status_str = "???";       break;
     }
   } else
   { if (rc )
-    { rc_bool = TRUE;
+    { rc_bool = true;
       status_str = "TRUE";
     } else
-    { rc_bool = FALSE;
+    { rc_bool = false;
       status_str = "FALSE";
     }
   }
@@ -356,34 +356,34 @@ ffi_call_exc_(term_t goal, term_t flags_t,
   predicate_t call_pred = PL_predicate("call", 1, NULL);
   int flags;
   if ( !PL_get_integer_ex(flags_t, &flags) )
-    return FALSE;
+    return false;
 
   { qid_t qid;
     int next_rc, cut_rc;
     qid = PL_open_query(0, flags, call_pred, goal);
     if ( !qid )
-      return FALSE;
+      return false;
     next_rc = PL_next_solution(qid);
     if ( !PL_unify_integer(next_rc_t, next_rc) )
     { PL_close_query(qid);
-      return FALSE;
+      return false;
     }
     { term_t exc_0 = PL_exception(0);
       term_t exc_qid = PL_exception(qid);
       if ( ! unify_term_as_term_or_string(exc_0, exc_0_t, flags&XX_Q_EXC_TERM) ||
            ! unify_term_as_term_or_string(exc_qid, exc_qid_t, flags&XX_Q_EXC_TERM) )
       { PL_close_query(qid);
-        return FALSE;
+        return false;
       }
     }
     cut_rc = (flags&XX_Q_CLOSE_QUERY) ? PL_close_query(qid) : PL_cut_query(qid);
     { term_t exc_0_2 = PL_exception(0);
       if ( !unify_term_as_term_or_string(exc_0_2, exc_0_2_t, flags&XX_Q_EXC_TERM) )
-        return FALSE;
+        return false;
     }
     if ( flags&XX_Q_CLEAR_RETURN_TRUE )
     { PL_clear_exception();
-      return TRUE;
+      return true;
     }
     return next_rc && cut_rc;
   }
@@ -402,13 +402,13 @@ ffi_count_solutions_(term_t name_t, term_t count_t)
   predicate_t pred = PL_predicate(name, 0, "test_ffi");
   qid_t qid = PL_open_query(0, PL_Q_PASS_EXCEPTION, pred, 0);
   if ( !qid )
-    return FALSE;
+    return false;
   int count = 0;
   while ( PL_next_solution(qid) )
     count++;
   bool ok = !PL_exception(qid);
   if ( !PL_cut_query(qid) || !ok )
-    return FALSE;
+    return false;
   return PL_unify_integer(count_t, count);
 }
 
@@ -444,7 +444,7 @@ ffi_exception_with_signal_(term_t goal, term_t str_t)
 
   qid_t qid = PL_open_query(0, PL_Q_PASS_EXCEPTION, call_pred, goal);
   if ( !qid )
-    return FALSE;
+    return false;
   if ( !PL_next_solution(qid) )
   { term_t ex = PL_exception(qid);
 
@@ -479,7 +479,7 @@ sdprintf_(term_t t)
 { PL_STRINGS_MARK();
     Sdprintf("%s", ffi_term_chars(t));
   PL_STRINGS_RELEASE();
-  return TRUE;
+  return true;
 }
 
 /* Same as sdprintf_, but with a newline */
@@ -488,7 +488,7 @@ sdprintfnl_(term_t t)
 { PL_STRINGS_MARK();
     Sdprintf("%s\n", ffi_term_chars(t));
   PL_STRINGS_RELEASE();
-  return TRUE;
+  return true;
 }
 
 
@@ -513,7 +513,7 @@ ffi_get_environ1_(term_t env)
   for(const char **e = test_environ; *e; e++)
   { if ( !PL_unify_list(tail, item, tail) ||
          !PL_unify_atom_chars(item, *e) )
-      return FALSE;
+      return false;
   }
   return PL_unify_nil(tail);
 }
@@ -534,7 +534,7 @@ ffi_get_environ2_(term_t env)
   while( --n >= 0 )
   { if ( !PL_put_atom_chars(item, test_environ[n]) ||
          !PL_cons_list(l, item, l) )
-      return FALSE;
+      return false;
   }
   return PL_unify(l, env);
 }
@@ -544,10 +544,10 @@ ffi_write_atoms_(term_t Stream, term_t l)
 { term_t head = PL_new_term_ref();   /* the elements */
   term_t tail = PL_copy_term_ref(l); /* copy (we modify tail) */
   IOSTREAM* stream;
-  int rc = TRUE;
+  int rc = true;
 
   if ( !PL_get_stream(Stream, &stream, SIO_OUTPUT) )
-    return FALSE;
+    return false;
 
   while( rc && PL_get_list_ex(tail, head, tail) )
   { PL_STRINGS_MARK();
@@ -567,11 +567,11 @@ static foreign_t
 ffi_write_int32_(term_t Stream, term_t i)
 {  int32_t v;
   if ( ! PL_cvt_i_int32(i, &v) )
-    return FALSE;
+    return false;
 
   IOSTREAM* stream;
   if ( !PL_get_stream(Stream, &stream, SIO_OUTPUT) )
-    return FALSE;
+    return false;
 
   bool rc = PL_qlf_put_int32(v, stream);
   return PL_release_stream(stream) && rc;
@@ -640,7 +640,7 @@ static foreign_t
 throw_type_error_ffi(term_t expected, term_t culprit)
 { char *expected_s;
   if ( !PL_get_atom_chars(expected, &expected_s) )
-    return FALSE;
+    return false;
   return PL_type_error(expected_s, culprit);
 }
 
@@ -648,7 +648,7 @@ static foreign_t
 throw_domain_error_ffi(term_t expected, term_t culprit)
 { char *expected_s;
   if ( !PL_get_atom_chars(expected, &expected_s) )
-    return FALSE;
+    return false;
   return PL_domain_error(expected_s, culprit);
 }
 
@@ -656,7 +656,7 @@ static foreign_t
 throw_existence_error_ffi(term_t type, term_t culprit)
 { char *type_s;
   if ( !PL_get_atom_chars(type, &type_s) )
-    return FALSE;
+    return false;
   return PL_existence_error(type_s, culprit);
 }
 
@@ -666,7 +666,7 @@ throw_permission_error_ffi(term_t operation,
 { char *operation_s, *type_s;
   if ( !PL_get_atom_chars(operation, &operation_s) ||
        !PL_get_atom_chars(type, &type_s) )
-    return FALSE;
+    return false;
   return PL_permission_error(operation_s, type_s, culprit);
 }
 
@@ -674,7 +674,7 @@ static foreign_t
 throw_resource_error_ffi(term_t resource)
 { char *resource_s;
   if ( !PL_get_atom_chars(resource, &resource_s) )
-    return FALSE;
+    return false;
   return PL_resource_error(resource_s);
 }
 
@@ -688,7 +688,7 @@ int_info_ffi(term_t name_a, term_t i1_a, term_t i2_a, term_t i3_a, term_t tv)
        !PL_get_integer_ex(i1_a, &i1) ||
        !PL_get_integer_ex(i2_a, &i2) ||
        !PL_get_integer_ex(i3_a, &i3) )
-    return FALSE;
+    return false;
   term_t name_t = PL_new_term_ref();
   term_t i1_t = PL_new_term_ref();
   term_t i2_t = PL_new_term_ref();
@@ -697,19 +697,19 @@ int_info_ffi(term_t name_a, term_t i1_a, term_t i2_a, term_t i3_a, term_t tv)
        !PL_put_int64(i1_t, (int64_t)i1) ||
        !PL_put_int64(i2_t, (int64_t)i2) ||
        !PL_put_int64(i3_t, (int64_t)i3) )
-    return FALSE;
+    return false;
   term_t a0 = PL_new_term_refs(4);
   if ( !a0 ||
        !PL_put_term(a0+0, name_t) ||
        !PL_put_term(a0+1, i1_t) ||
        !PL_put_term(a0+2, i2_t) ||
        !PL_put_term(a0+3, i3_t) )
-    return FALSE;
+    return false;
   functor_t f = PL_new_functor(PL_new_atom("int_info"), 4);
   assert(f != 0);
   term_t c = PL_new_term_ref();
   if ( !PL_cons_functor_v(c, f, a0) )
-    return FALSE;
+    return false;
   return PL_unify(c, tv);
 }
 
@@ -730,7 +730,7 @@ functor_ref_ffi(term_t name_t, term_t arity_t, term_t refs_t, term_t t)
   if ( !PL_get_atom_ex(name_t, &name) ||
        !PL_get_size_ex(arity_t, &arity) ||
        !PL_get_integer_ex(refs_t, &refs) )
-    return FALSE;
+    return false;
 
   functor_t f = PL_new_functor_sz(name, arity);
   for(int i=0; i<refs; i++)
@@ -769,14 +769,14 @@ static int
 is_text_value(const pl_value_t *v, unsigned int flags)
 { switch(v->type)
   { case PL_STRING:
-      return TRUE;
+      return true;
     case PL_ATOM:
       return !!(flags&CVT_ATOM);
     case PL_INTEGER:
     case PL_RATIONAL:
       return !(flags&PL_AS_FLOAT);
     default:
-      return FALSE;
+      return false;
   }
 }
 
@@ -854,11 +854,11 @@ arg_values_ffi(term_t term, term_t from_t, term_t count_t,
   term_t tail = PL_copy_term_ref(flags_t);
   term_t head = PL_new_term_ref();
   pl_value_t v[10];
-  int rc = TRUE;
+  int rc = true;
 
   if ( !PL_get_size_ex(from_t, &from) ||
        !PL_get_size_ex(count_t, &count) )
-    return FALSE;
+    return false;
   if ( count > 10 )
     return PL_domain_error("count", count_t);
   while( PL_get_list(tail, head, tail) )
@@ -885,14 +885,14 @@ arg_values_ffi(term_t term, term_t from_t, term_t count_t,
     { if ( rc && PL_unify_list(vt, head, vt) )
       { rc = unify_arg_value(head, &v[i], flags);
       } else
-      { rc = FALSE;
+      { rc = false;
 	if ( (flags&BUF_MALLOC) && is_text_value(&v[i], flags) )
 	  PL_free(v[i].value.s);
       }
     }
     rc = rc && PL_unify_nil(vt);
   } else
-    rc = FALSE;
+    rc = false;
   PL_STRINGS_RELEASE();
 
   return rc;
@@ -921,14 +921,14 @@ slice_elem(term_t elem, size_t index, void *closure)
 
   if ( PL_get_atom(elem, &a) )
   { if ( a == c->stop )
-      return FALSE;
+      return false;
     if ( a == c->throw )
       return PL_domain_error("no_throw", elem);
     if ( a == c->gc &&
 	 !PL_call_predicate(NULL, PL_Q_PASS_EXCEPTION,
 			    PL_predicate("garbage_collect", 0, "system"),
 			    0) )
-      return FALSE;
+      return false;
   }
 
   return ( PL_unify_list(c->tail, c->head, c->tail) &&
@@ -947,7 +947,7 @@ list_slice_ffi(term_t list, term_t start_t, term_t length_t,
 
   if ( !PL_get_size_ex(start_t, &start) ||
        !PL_get_int64_ex(length_t, &l) )
-    return FALSE;
+    return false;
   length = l < 0 ? (size_t)-1 : (size_t)l;
   if ( !PL_is_variable(flags_t) && !PL_get_nil(flags_t) )
     flags = CVT_EXCEPTION;

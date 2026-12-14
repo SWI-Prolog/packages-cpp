@@ -461,7 +461,7 @@ test(types, Vs == [ var, atom(a), string("s"), int(1), float(2.5), nil,
     current_output(S),
     arg_values_ffi(f(_, a, "s", 1, 2.5, [], [a], g(b,c), S), 1, 9, [], Vs).
 test(dict, [Name == DictName, Arity == 3]) :-
-    Dict = _{a:1},
+    Dict = #{a:1},
     compound_name_arity(Dict, DictName, _),
     arg_values_ffi(f(Dict), 1, 1, [], [dict(Name,Arity)]).
 test(range, Vs == [atom(b), atom(c)]) :-
